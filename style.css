@@ -1,0 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  header, nav, #loginScreen, #switchModal, #editRecordModal, #toast, button {
+    display: none !important;
+  }
+  body { background: #ffffff !important; color: #000000 !important; }
+  main, main > section { display: block !important; }
+}

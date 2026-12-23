@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DochádzkaPRO – Terénna evidencia</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --line: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --bad: #f43f5e;
+      --radius: 18px;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --line: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(17, 24, 39, 0.88);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    body.light .topbar { background: rgba(255, 255, 255, 0.9); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 900; color: #061024;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    .icon-btn, .ghost-btn, .mini {
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+      border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 18px; margin-bottom: 14px;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .clock { font-size: clamp(34px, 8vw, 52px); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.05; }
+    .date { color: var(--muted); font-size: 13px; margin-bottom: 4px; text-transform: capitalize; }
+    .badge { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; border: 1px solid var(--line); background: var(--surface-2); }
+    .badge.ok { color: #34d399; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.12); }
+    .badge.warn { color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.12); }
+    .session-box {
+      margin-top: 14px; padding: 14px; border-radius: 14px;
+      background: var(--surface-2); border: 1px solid var(--line);
+      display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
+    }
+    .session-site { font-weight: 800; font-size: 15px; }
+    .session-task { font-size: 13px; color: var(--accent); font-weight: 600; margin-top: 4px; }
+    .session-timer { font-weight: 900; font-size: 20px; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .gate-box {
+      margin-top: 14px; padding: 14px; border-radius: 14px;
+      background: var(--surface-2); border: 1px solid var(--line); display: grid; gap: 10px;
+    }
+    .check-row { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.4; cursor: pointer; }
+    .check-row input[type="checkbox"] { width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: var(--ok); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 12px 13px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--text);
+      font-size: 15px; font-family: inherit; outline: none;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    .btn { border: 0; border-radius: 14px; padding: 14px 16px; font-weight: 800; font-size: 14px; cursor: pointer; color: #fff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ok { background: linear-gradient(135deg, #059669, #10b981); }
+    .btn-warn { background: linear-gradient(135deg, #d97706, #f59e0b); color: #090d16; }
+    .btn-brand { background: linear-gradient(135deg, #0284c7, #6366f1); }
+    .btn-bad { background: linear-gradient(135deg, #e11d48, #f43f5e); }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+    .kpi-val { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; margin-top: 4px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: var(--surface); border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px;
+    }
+    .bottom-nav button { background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700; padding: 9px 4px; border-radius: 12px; cursor: pointer; }
+    .bottom-nav button.active { color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .toast {
+      position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; z-index: 50; white-space: nowrap;
+    }
+    .err { color: #fb7185; font-size: 13px; font-weight: 700; margin-top: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">T4</div>
+      <div>
+        <div class="brand-title">DochádzkaPRO</div>
+        <div id="who" class="brand-sub">Neprihlásený</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="btnTheme" class="icon-btn" type="button">☀ / ☾</button>
+      <button id="btnLogout" class="ghost-btn hidden" type="button">Odhlásiť</button>
+    </div>
+  </header>
+
+  <section id="loginView" class="container" style="max-width:440px;margin-top:32px;">
+    <form id="loginForm" class="card">
+      <h2 style="margin:0 0 4px;">Prihlásenie</h2>
+      <p class="muted" style="margin:0 0 14px;">Admin účet: <strong>Maros1234</strong> / heslo: <strong>212121</strong></p>
+      <div style="margin-bottom:10px;">
+        <label for="loginId">Meno alebo ID kód</label>
+        <input id="loginId" value="Maros1234" autocomplete="username" required />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label for="loginPin">Heslo / PIN</label>
+        <input id="loginPin" type="password" value="212121" autocomplete="current-password" required />
+      </div>
+      <button class="btn btn-brand" style="width:100%;" type="submit">Vstúpiť do zmeny</button>
+      <div id="loginErr" class="err hidden"></div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;">
+        <span class="muted">Problém s prihlásením?</span>
+        <button id="btnResetAdmin" type="button" class="mini">Resetovať Maros1234</button>
+      </div>
+    </form>
+  </section>
+
+  <main id="appView" class="container hidden">
+    <section id="tab-home">
+      <div class="card">
+        <div class="hero-top">
+          <div>
+            <div id="dateTxt" class="date">—</div>
+            <div id="clockTxt" class="clock">00:00:00</div>
+          </div>
+          <span id="statusBadge" class="badge">Neprítomný</span>
+        </div>
+
+        <div class="session-box">
+          <div>
+            <div class="muted">Aktuálna stavba</div>
+            <div id="activeSite" class="session-site">Žiadna aktívna smena</div>
+            <div id="activeTask" class="session-task hidden"></div>
+            <div id="activeMeta" class="muted" style="margin-top:2px;">Príchod: — · Pauza: 0 min</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="muted">Čistý čas</div>
+            <div id="activeTimer" class="session-timer">00:00:00</div>
+          </div>
+        </div>
+
+        <div id="startGate" class="gate-box">
+          <div>
+            <label for="selSite">1. Pridelená stavba / zákazka</label>
+            <select id="selSite"></select>
+          </div>
+          <div>
+            <label for="workTask">2. Čo vykonávate (náplň práce)</label>
+            <textarea id="workTask" placeholder="Napr. Ťahanie káblov 2. NP, montáž rozvádzača..."></textarea>
+          </div>
+          <label class="check-row" for="confirmDispatch">
+            <input id="confirmDispatch" type="checkbox" />
+            <span>3. Potvrdzujem, že som bol vyslaný na túto stavbu a súhlasím so zadanou náplňou práce.</span>
+          </label>
+          <div id="gateHint" class="muted">Na zapnutie smeny vyplňte náplň práce a zaškrtnite potvrdenie.</div>
+        </div>
+
+        <div class="grid-2">
+          <button id="btnIn" class="btn btn-ok" type="button" style="grid-column:1 / -1;" disabled>▶ Zapnúť začiatok smeny</button>
+          <button id="btnBreak" class="btn btn-warn hidden" type="button">☕ Prestávka</button>
+          <button id="btnSwitch" class="btn btn-brand hidden" type="button">🔁 Presun na inú stavbu</button>
+          <button id="btnOut" class="btn btn-bad hidden" type="button" style="grid-column:1 / -1;">⏹ Ukončiť smenu</button>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="muted">Dnes</div><div id="kpiToday" class="kpi-val">0,00 h</div></div>
+        <div class="kpi"><div class="muted">Mesiac</div><div id="kpiMonth" class="kpi-val">0,00 h</div></div>
+        <div class="kpi"><div class="muted">Úseky</div><div id="kpiCount" class="kpi-val">0</div></div>
+      </div>
+    </section>
+
+    <section id="tab-hist" class="hidden">
+      <form id="manualForm" class="card grid-form">
+        <div><label for="mDate">Dátum</label><input id="mDate" type="date" required /></div>
+        <div><label for="mSite">Stavba</label><select id="mSite"></select></div>
+        <div style="grid-column:1 / -1;"><label for="mTask">Čo sa vykonávalo</label><input id="mTask" placeholder="Napr. Omietky..." required /></div>
+        <div><label for="mStart">Od</label><input id="mStart" type="time" value="07:00" required /></div>
+        <div><label for="mEnd">Do</label><input id="mEnd" type="time" value="15:30" required /></div>
+        <div><label for="mBreak">Pauza (min)</label><input id="mBreak" type="number" value="30" min="0" /></div>
+        <div style="display:flex;align-items:end;"><button class="btn btn-ok" style="width:100%;" type="submit">+ Pridať</button></div>
+      </form>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <button id="btnCsv" class="mini" type="button">⬇ Export CSV</button>
+          <strong id="histSum">0,00 h</strong>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Dátum</th><th>Stavba</th><th>Práca</th><th>Čas</th><th>Pauza</th><th>Čisté</th><th></th></tr></thead>
+            <tbody id="histBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-sites" class="hidden">
+      <form id="siteForm" class="card grid-form">
+        <div style="grid-column:1 / -1;"><label for="siteName">Nová stavba</label><input id="siteName" required /></div>
+        <button class="btn btn-brand" type="submit">+ Pridať stavbu</button>
+      </form>
+      <div class="card"><div id="siteList"></div></div>
+    </section>
+
+    <section id="tab-emp" class="hidden">
+      <form id="empForm" class="card grid-form">
+        <div><label for="eId">ID</label><input id="eId" required /></div>
+        <div><label for="eName">Meno</label><input id="eName" required /></div>
+        <div><label for="ePin">Heslo</label><input id="ePin" type="password" required /></div>
+        <div style="display:flex;align-items:end;"><button class="btn btn-brand" style="width:100%;" type="submit">+ Pridať</button></div>
+      </form>
+      <div class="card"><div id="empList"></div></div>
+    </section>
+  </main>
+
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button data-tab="home" class="active" type="button">Domov</button>
+    <button data-tab="hist" type="button">Výkaz</button>
+    <button data-tab="sites" type="button">Stavby</button>
+    <button data-tab="emp" type="button">Ľudia</button>
+  </nav>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const KEY = 'dochadzka_t4_fixed_v3';
+    const ADMIN_ID = 'MAROS1234';
+    const ADMIN_PASS = '212121';
+    let memFallback = null;
+
+    function createSeed() {
+      return {
+        theme: 'dark',
+        currentUser: null,
+        sites: ['Hlavná stavba – Bratislava', 'Rodinný dom – Žilina', 'Servisné výjazdy'],
+        users: [{ id: ADMIN_ID, name: 'Maros1234', pass: ADMIN_PASS }],
+        profiles: { [ADMIN_ID]: { records: [], active: null } }
+      };
+    }
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.users) && parsed.users.length) return parsed;
+        }
+      } catch {}
+      return memFallback || createSeed();
+    }
+
+    let db = loadDb();
+    function saveDb() {
+      memFallback = db;
+      try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+    }
+    saveDb();
+
+    const $ = id => document.getElementById(id);
+    const curUser = () => db.users.find(u => u.id === db.currentUser) || null;
+    const curProf = () => db.profiles[db.currentUser] || (db.profiles[db.currentUser] = { records: [], active: null });
+
+    const fmtT = ms => new Date(ms).toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
+    const fmtD = ms => new Date(ms).toLocaleDateString('sk-SK');
+    const fmtH = ms => (Math.max(0, ms) / 3600000).toFixed(2).replace('.', ',') + ' h';
+    const fmtDur = ms => {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    };
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function activeBreakMs(a, now = Date.now()) {
+      return a ? (a.breakMs || 0) + (a.breakStart ? (now - a.breakStart) : 0) : 0;
+    }
+
+    function updateGate() {
+      const ok = Boolean($('selSite').value) && $('workTask').value.trim().length >= 3 && $('confirmDispatch').checked;
+      $('btnIn').disabled = !ok;
+      $('gateHint').textContent = ok
+        ? 'Potvrdené – môžete zapnúť začiatok smeny.'
+        : 'Vyplňte náplň práce (min. 3 znaky) a zaškrtnite potvrdenie.';
+    }
+
+    function render() {
+      document.body.classList.toggle('light', db.theme === 'light');
+      const u = curUser();
+      $('who').textContent = u ? `${u.name} (${u.id})` : 'Neprihlásený';
+      $('btnLogout').classList.toggle('hidden', !u);
+      $('loginView').classList.toggle('hidden', !!u);
+      $('appView').classList.toggle('hidden', !u);
+      $('bottomNav').classList.toggle('hidden', !u);
+      if (!u) return;
+
+      const opts = db.sites.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      $('selSite').innerHTML = opts;
+      $('mSite').innerHTML = opts;
+
+      const p = curProf();
+      const a = p.active;
+      if (!a) {
+        $('statusBadge').textContent = 'Neprítomný';
+        $('statusBadge').className = 'badge';
+        $('activeSite').textContent = 'Žiadna aktívna smena';
+        $('activeTask').classList.add('hidden');
+        $('activeMeta').textContent = 'Príchod: — · Pauza: 0 min';
+        $('activeTimer').textContent = '00:00:00';
+      } else {
+        const onBreak = Boolean(a.breakStart);
+        $('statusBadge').textContent = onBreak ? 'Na prestávke' : 'V práci';
+        $('statusBadge').className = 'badge ' + (onBreak ? 'warn' : 'ok');
+        $('activeSite').textContent = a.site;
+        $('activeTask').textContent = 'Práca: ' + a.task;
+        $('activeTask').classList.remove('hidden');
+        $('activeMeta').textContent = `Príchod: ${fmtT(a.start)} · Pauza: ${Math.floor(activeBreakMs(a) / 60000)} min`;
+        $('btnBreak').textContent = onBreak ? '▶ Pokračovať' : '☕ Prestávka';
+      }
+
+      $('startGate').classList.toggle('hidden', !!a);
+      $('btnIn').classList.toggle('hidden', !!a);
+      $('btnBreak').classList.toggle('hidden', !a);
+      $('btnSwitch').classList.toggle('hidden', !a);
+      $('btnOut').classList.toggle('hidden', !a);
+      if (!a) updateGate();
+
+      const now = new Date();
+      const dKey = now.toISOString().slice(0, 10);
+      const mKey = now.toISOString().slice(0, 7);
+      let todayMs = 0, monthMs = 0, sum = 0;
+
+      $('histBody').innerHTML = p.records.slice().reverse().map(r => {
+        const net = Math.max(0, (r.end - r.start) - (r.breakMs || 0));
+        sum += net;
+        const rk = new Date(r.start).toISOString().slice(0, 10);
+        if (rk === dKey) todayMs += net;
+        if (rk.slice(0, 7) === mKey) monthMs += net;
+        return `<tr><td>${fmtD(r.start)}</td><td>${esc(r.site)}</td><td>${esc(r.task || '—')}</td><td>${fmtT(r.start)}–${fmtT(r.end)}</td><td>${Math.round((r.breakMs || 0) / 60000)}m</td><td><strong>${fmtH(net)}</strong></td><td><button class="mini" onclick="delRec('${r.id}')">×</button></td></tr>`;
+      }).join('') || '<tr><td colspan="7" class="muted">Zatiaľ žiadne záznamy.</td></tr>';
+
+      $('kpiToday').textContent = fmtH(todayMs);
+      $('kpiMonth').textContent = fmtH(monthMs);
+      $('kpiCount').textContent = String(p.records.length);
+      $('histSum').textContent = fmtH(sum);
+
+      $('siteList').innerHTML = db.sites.map((s, i) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);"><span>${esc(s)}</span>${db.sites.length > 1 ? `<button class="mini" onclick="delSite(${i})">×</button>` : ''}</div>`).join('');
+      $('empList').innerHTML = db.users.map(x => `<div style="padding:8px 0;border-bottom:1px solid var(--line);"><strong>${esc(x.name)}</strong> <span class="muted">(${esc(x.id)})</span></div>`).join('');
+    }
+
+    $('loginForm').onsubmit = e => {
+      e.preventDefault();
+      const id = $('loginId').value.trim().toUpperCase();
+      const pass = $('loginPin').value.trim();
+      const u = db.users.find(x => (x.id.toUpperCase() === id || x.name.toUpperCase() === id) && x.pass === pass);
+      if (!u) {
+        $('loginErr').textContent = 'Nesprávne meno/ID alebo heslo. Použite Maros1234 / 212121.';
+        $('loginErr').classList.remove('hidden');
+        return;
+      }
+      $('loginErr').classList.add('hidden');
+      db.currentUser = u.id;
+      saveDb();
+      render();
+      toast('Prihlásený: ' + u.name);
+    };
+
+    $('btnResetAdmin').onclick = () => {
+      db = createSeed();
+      $('loginId').value = 'Maros1234';
+      $('loginPin').value = '212121';
+      $('loginErr').classList.add('hidden');
+      saveDb();
+      toast('Resetované na Maros1234 / 212121');
+    };
+
+    $('btnLogout').onclick = () => { db.currentUser = null; saveDb(); render(); };
+    $('btnTheme').onclick = () => { db.theme = db.theme === 'light' ? 'dark' : 'light'; saveDb(); render(); };
+
+    $('workTask').oninput = updateGate;
+    $('confirmDispatch').onchange = updateGate;
+    $('selSite').onchange = updateGate;
+
+    $('btnIn').onclick = () => {
+      const now = Date.now();
+      curProf().active = { site: $('selSite').value, task: $('workTask').value.trim(), start: now, breakMs: 0, breakStart: null };
+      $('workTask').value = '';
+      $('confirmDispatch').checked = false;
+      saveDb(); render(); toast('Smena zapnutá');
+    };
+
+    $('btnBreak').onclick = () => {
+      const a = curProf().active, now = Date.now();
+      if (a.breakStart) { a.breakMs += now - a.breakStart; a.breakStart = null; }
+      else { a.breakStart = now; }
+      saveDb(); render();
+    };
+
+    $('btnSwitch').onclick = () => {
+      const a = curProf().active;
+      const nova = prompt('Nová stavba:', db.sites[0] || '');
+      if (!nova) return;
+      const task = prompt('Čo budete vykonávať na novej stavbe:');
+      if (!task || task.trim().length < 3) return toast('Zadajte náplň práce');
+      if (!db.sites.includes(nova)) db.sites.push(nova);
+      const now = Date.now();
+      curProf().records.push({ id: 'r' + now, site: a.site, task: a.task, start: a.start, end: now, breakMs: activeBreakMs(a, now) });
+      curProf().active = { site: nova, task: task.trim(), start: now, breakMs: 0, breakStart: null };
+      saveDb(); render(); toast('Presun uložený');
+    };
+
+    $('btnOut').onclick = () => {
+      const a = curProf().active, now = Date.now();
+      curProf().records.push({ id: 'r' + now, site: a.site, task: a.task, start: a.start, end: now, breakMs: activeBreakMs(a, now) });
+      curProf().active = null;
+      saveDb(); render(); toast('Smena ukončená');
+    };
+
+    $('mDate').value = new Date().toISOString().slice(0, 10);
+    $('manualForm').onsubmit = e => {
+      e.preventDefault();
+      const s = new Date(`${$('mDate').value}T${$('mStart').value}`).getTime();
+      const en = new Date(`${$('mDate').value}T${$('mEnd').value}`).getTime();
+      if (en <= s) return toast('Odchod musí byť po príchode');
+      curProf().records.push({ id: 'm' + Date.now(), site: $('mSite').value, task: $('mTask').value.trim(), start: s, end: en, breakMs: (+$('mBreak').value || 0) * 60000 });
+      $('mTask').value = '';
+      saveDb(); render(); toast('Záznam pridaný');
+    };
+
+    window.delRec = id => { curProf().records = curProf().records.filter(r => r.id !== id); saveDb(); render(); };
+    $('siteForm').onsubmit = e => { e.preventDefault(); db.sites.push($('siteName').value.trim()); $('siteName').value = ''; saveDb(); render(); };
+    window.delSite = i => { db.sites.splice(i, 1); saveDb(); render(); };
+
+    $('empForm').onsubmit = e => {
+      e.preventDefault();
+      const id = $('eId').value.trim().toUpperCase();
+      db.users.push({ id, name: $('eName').value.trim(), pass: $('ePin').value.trim() });
+      db.profiles[id] = { records: [], active: null };
+      e.target.reset(); saveDb(); render(); toast('Zamestnanec pridaný');
+    };
+
+    $('btnCsv').onclick = () => {
+      const u = curUser();
+      const rows = [['Zamestnanec', 'Datum', 'Stavba', 'Praca', 'Od', 'Do', 'Pauza_min'], ...curProf().records.map(r => [u.name, fmtD(r.start), r.site, r.task || '', fmtT(r.start), fmtT(r.end), Math.round((r.breakMs || 0) / 60000)])];
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `dochadzka_${u.id}.csv`;
+      a.click();
+    };
+
+    document.querySelectorAll('#bottomNav button').forEach(b => b.onclick = () => {
+      document.querySelectorAll('#bottomNav button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      ['home', 'hist', 'sites', 'emp'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+    });
+
+    setInterval(() => {
+      const now = Date.now();
+      $('clockTxt').textContent = new Date(now).toLocaleTimeString('sk-SK');
+      $('dateTxt').textContent = new Date(now).toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const a = curProf()?.active;
+      if (a) $('activeTimer').textContent = fmtDur((now - a.start) - activeBreakMs(a, now));
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
